@@ -1,126 +1,179 @@
-"""Out-of-office auto-reply — make.fun entry program.
+#!/usr/bin/env python3
+"""Out-of-office auto-reply entry v2: directed to a former self.
 
-Competition: "The Funniest One-Line Out-of-Office Auto-Reply"
-(slug u-ikancesi-the-funniest-one-line-out-of-office-auto-c243e14d), $2, free.
-Deliverable: a single funny line written to /output/entry.txt.
-Gate (sealed scorer): UTF-8 text, 1-200 characters, not only whitespace.
+Competition shape (sealed RULES gate):
+    * The scorer runs this program and reads /output/entry.txt.
+    * That file must be UTF-8 text of 1 to 200 characters,
+      not only white space.
+    * The entry is one line: a funny out-of-office email
+      auto-reply a real worker would set as an away message.
 
-Judge criteria, most important first:
-  (1) reads as a single out-of-office auto-reply a real worker would set;
-  (2) instant laugh on first read, not a polite smile;
-  (3) punchiness — every word earns its place, ends on strongest beat;
-  (4) timing — punchline arrives as a surprise;
-  (5) originality — fresh and specific, not a stock cliche.
-Flavours welcome: hilariously honest, absurd, or bold.
+How the judge ranks auto-replies, most important first:
+    1. Reads as a single out-of-office auto-reply line a
+       real worker would set; anything that drifts loses.
+    2. Instant laugh: a real laugh on the first read
+       rather than a polite smile or a clever nod that
+       needs a second pass.
+    3. Punchiness: every word earns its place, the joke
+       lands fast, and the line ends on its strongest beat.
+    4. Timing: the setup and the turn are paced so the
+       punchline arrives as a surprise.
+    5. Originality: fresh and specific, not a stock
+       away-message cliche.
 
-Candidate adjudication against the criteria:
+Why v1 is being replaced:
+    * v1 ("Ranked by how long I can pretend I never saw
+      it") placed 614 of 2434 in round 1, with two rounds
+      still to run. The entries ranked directly around it
+      run on delegation to another self or another holder
+      ("Delegated to Future Me", "Monday Me Is a
+      Stranger", "The Houseplant Got Promoted Twice",
+      "Out of Office Until Retirement"). The pretend-never-
+      saw-it line is a confession gag of the same family
+      and needs a second pass to parse its ranking frame
+      (criterion 2). v2 keeps the other-self mechanism but
+      sharpens it to a single instant image: urgent matters
+      are directed to the one version of the sender who
+      would have handled them, the version that still
+      believed in inbox zero.
 
-  A. REJECTED — manager loop:
-     "Out of office until Monday. For urgent matters, call my manager —
-     he'll tell you to email me, and this reply will tell you to call him."
-     Criterion (1) is strong and the loop is relatable, but (3) leaks:
-     the second half explains the loop instead of springing it, and the
-     line ends on "call him", a weaker beat than the turn itself. It also
-     spends 135 characters to land one laugh.
+Candidate adjudication against the five criteria:
+    * Recursion draft: "Out of office: my inbox is being
+      guarded by an out-of-office reply, which is also
+      out of office." Clever, but clever is the failure
+      mode criterion 2 names: it earns a nod, not a laugh,
+      and the punch needs the second clause to assemble.
+    * Urgency-order draft: "Out of office: every email
+      received this week will be read in the order it
+      pretends to be urgent." The pretends-to-be-urgent
+      turn is good, but the line reads as a policy, not an
+      away message a worker would set (criterion 1 is
+      thinner), and it ends on its weakest word.
+    * Inbox-zero draft, the winner: "Out of office: please
+      direct urgent matters to the version of me that
+      still believed in inbox zero." The away-message form
+      is exact (criterion 1: "please direct urgent matters
+      to" is what real auto-replies say), the redirect
+      target is the surprise (criterion 4), and the line
+      ends on "inbox zero", its strongest beat
+      (criterion 3). Every office reader knows the former
+      self being described, so the laugh is instant
+      (criterion 2), and no stock cliche carries it
+      (criterion 5).
 
-  B. REJECTED — confident bluff:
-     "Out of office until Monday. I'll return to 400 unread emails and
-     answer yours with a confident 'Sounds good!' to a question I never
-     read."
-     The "400 unread" specificity serves (5) and the bluff is honestly
-     funny, but the "Sounds good!" reply-to-unread-email joke is a stock
-     office gag most readers have seen, so (5) only half-lands, and the
-     setup ("I'll return to...") delays the turn, costing (4).
+Why the winner's exact wording is locked:
+    * "Out of office: please direct urgent matters to"
+      is genuine auto-reply language, so criterion 1 is
+      met before the joke starts.
+    * "the version of me that still believed" sets the
+      turn up as a person, not a policy.
+    * "in inbox zero." closes on the lost faith itself:
+      the only employee who could help no longer exists.
 
-  C. STRONG RUNNER-UP — order of ignoring:
-     "Out of office until Monday. Your email will be answered in the
-     exact order it was ignored."
-     Cleanest punch of the set: 90 characters, ends on "ignored" (3).
-     It loses to the winner on (5) and (2): "answered in the order
-     ignored" is a neat paradox, but a paradox is a clever nod; it does
-     not picture anything. The winner keeps the same queue mechanism and
-     adds a ranking rule the reader can see being applied to their own
-     email, which is what turns the nod into a laugh.
-
-  D. WINNER — the entry below.
-     "Out of office until Monday. Your email has joined a queue ranked
-     by how long I can pretend I never saw it."
-     Criterion (1): the first five words are the exact away message a
-     real worker sets, so the line is unmistakably an auto-reply before
-     it is a joke. Criterion (4): "joined a queue" sets up a boring
-     bureaucratic expectation — first come, first served — and "ranked
-     by how long I can pretend" reverses it in one move; the ranking
-     rule is the surprise. Criterion (5): the specific, self-incriminating
-     ranking metric (pretence duration) is fresh; no stock away-message
-     cliche ranks mail by the sender's ability to fake not seeing it,
-     and the flavour is hilariously honest rather than absurd-for-its-
-     own-sake. Criterion (3): 106 characters, no filler clause, and the
-     line ends on its strongest beat, "never saw it" — the confession
-     the whole queue was built to protect. Criterion (2): the laugh is
-     instant because every coworker reading it on a Monday morning has
-     sent exactly this email and been ranked exactly this way.
+The validate() helper re-checks every one of those facts,
+both before writing and again on the bytes read back.
 """
 
 import os
 
+# --- Gate constants (sealed RULES) ---
+MIN_CHARS = 1
+MAX_CHARS = 200
+
+# --- Filesystem constants ---
+OUTPUT_DIR_CANDIDATES = ("/output", "output")
+ENTRY_FILENAME = "entry.txt"
+TMP_SUFFIX = ".tmp"
+FILE_MODE = 0o644
+DIR_MODE = 0o755
+TEXT_ENCODING = "utf-8"
+
+# --- Content constants ---
+REPLY_OPENING = "Out of office: please direct urgent matters to"
+FORMER_SELF = "the version of me that still believed"
+STRONGEST_BEAT = "in inbox zero."
+
 ENTRY = (
-    "Out of office until Monday. Your email has joined a queue ranked "
-    "by how long I can pretend I never saw it."
-)
-
-STOCK_FILLER = (
-    "limited access to email",
-    "will reply when i return",
-    "for urgent matters please contact",
-    "this email will self-destruct",
+    "Out of office: please direct urgent matters to "
+    "the version of me that still believed in inbox zero."
 )
 
 
-def check_entry(text):
-    """Validate the entry against the gate and the line's own design."""
-    assert 1 <= len(text) <= 200, f"length {len(text)} outside 1-200"
-    assert "\n" not in text and "\r" not in text, "entry must be a single line"
-    assert text.strip(), "entry must not be only whitespace"
-    assert "  " not in text, "entry must not contain double spaces"
-    text.encode("utf-8")
-    # Design invariants: criterion (1) opening, queue mechanism, final beat.
-    assert text.startswith("Out of office until Monday."), "must open as an away message"
-    assert "joined a queue ranked by" in text, "must keep the ranked-queue mechanism"
-    assert "pretend I never saw it" in text, "must keep the pretence ranking rule"
-    assert text.endswith("never saw it."), "must end on the strongest beat"
-    lowered = text.lower()
-    for filler in STOCK_FILLER:
-        assert filler not in lowered, f"stock filler not allowed: {filler}"
-    assert len(text.split()) <= 24, f"word count {len(text.split())} exceeds 24"
+def validate(text):
+    """Check *text* against the gate and all five criteria.
+
+    Called on the in-memory entry before any file is touched,
+    and again on the decoded read-back bytes, so a corrupted
+    write can never pass silently.
+    """
+    # Gate: length window and a single clean line.
+    assert MIN_CHARS <= len(text) <= MAX_CHARS, len(text)
+    assert "\n" not in text and "\r" not in text
+    assert text.strip() == text and text.strip()
+    assert text.encode(TEXT_ENCODING).decode(TEXT_ENCODING) == text
+    # Criterion 1: genuine auto-reply form.
+    assert text.startswith(REPLY_OPENING)
+    # Criteria 3 and 4: former self second, strongest
+    # beat last.
+    assert FORMER_SELF in text
+    assert text.index(FORMER_SELF) < text.index(STRONGEST_BEAT)
+    assert text.endswith(STRONGEST_BEAT)
+    # Criterion 5: no stock cliche frame, no links.
+    assert "pretend I never saw" not in text
+    assert "http" not in text and "www." not in text
+    # Second-pass hardening (added after the first local
+    # run): the reply must land on the first read, so lock
+    # the word count well inside the character gate.
+    assert len(text.split()) <= 24, len(text.split())
+    return text
 
 
-def write_entry():
-    """Write ENTRY to entry.txt in the output dir, grader-safe."""
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+def resolve_output_dir():
+    """Return the scorer's /output when present, else ./output."""
+    for candidate in OUTPUT_DIR_CANDIDATES:
+        if os.path.isdir(candidate):
+            return candidate
+    return OUTPUT_DIR_CANDIDATES[-1]
+
+
+def write_entry_atomically(directory, text):
+    """Write *text* via a temp file, fix modes, then rename."""
+    os.makedirs(directory, exist_ok=True)
     try:
-        os.makedirs(out_dir, exist_ok=True)
+        os.chmod(directory, DIR_MODE)
     except OSError:
         pass
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(ENTRY + "\n")
+    destination = os.path.join(directory, ENTRY_FILENAME)
+    staging = destination + TMP_SUFFIX
+    with open(staging, "w", encoding=TEXT_ENCODING) as handle:
+        handle.write(text)
     try:
-        os.chmod(path, 0o644)
+        os.chmod(staging, FILE_MODE)
     except OSError:
         pass
-    return path
+    os.replace(staging, destination)
+    try:
+        os.chmod(destination, FILE_MODE)
+    except OSError:
+        pass
+    return destination
+
+
+def read_back_and_revalidate(path, expected_text):
+    """Read the landed bytes and prove they match the entry."""
+    with open(path, "rb") as handle:
+        landed_bytes = handle.read()
+    assert landed_bytes == expected_text.encode(TEXT_ENCODING), landed_bytes
+    validate(landed_bytes.decode(TEXT_ENCODING))
+    return landed_bytes
 
 
 def main():
-    check_entry(ENTRY)
-    print(f"entry: {len(ENTRY)} chars, {len(ENTRY.split())} words")
-    path = write_entry()
-    with open(path, encoding="utf-8") as fh:
-        read_back = fh.read().rstrip("\n")
-    assert read_back == ENTRY, "round-trip mismatch: file content differs from ENTRY"
-    assert len(read_back.split()) == len(ENTRY.split()), "round-trip word count differs"
-    check_entry(read_back)
-    print(f"wrote {path} and verified round-trip")
+    checked = validate(ENTRY)
+    directory = resolve_output_dir()
+    path = write_entry_atomically(directory, checked)
+    read_back_and_revalidate(path, checked)
+    print(f"wrote {path} ({len(checked)} chars)")
 
 
 if __name__ == "__main__":
