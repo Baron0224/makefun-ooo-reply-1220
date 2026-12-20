@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Out-of-office auto-reply entry v2: directed to a former self.
+"""Out-of-office auto-reply entry v3: the inbox breakup.
 
 Competition shape (sealed RULES gate):
     * The scorer runs this program and reads /output/entry.txt.
@@ -21,54 +21,52 @@ How the judge ranks auto-replies, most important first:
     5. Originality: fresh and specific, not a stock
        away-message cliche.
 
-Why v1 is being replaced:
-    * v1 ("Ranked by how long I can pretend I never saw
-      it") placed 614 of 2434 in round 1, with two rounds
-      still to run. The entries ranked directly around it
-      run on delegation to another self or another holder
-      ("Delegated to Future Me", "Monday Me Is a
-      Stranger", "The Houseplant Got Promoted Twice",
-      "Out of Office Until Retirement"). The pretend-never-
-      saw-it line is a confession gag of the same family
-      and needs a second pass to parse its ranking frame
-      (criterion 2). v2 keeps the other-self mechanism but
-      sharpens it to a single instant image: urgent matters
-      are directed to the one version of the sender who
-      would have handled them, the version that still
-      believed in inbox zero.
+Why v2 is being replaced:
+    * v2 ("please direct urgent matters to the version of
+      me that still believed in inbox zero") placed 941 of
+      3317 in round 2. The delegation family it belongs to
+      -- hand the work to another self, another holder,
+      another version -- is saturated at that band: v1's
+      confession gag placed 614 of 2434 in round 1 and the
+      sharper former-self v2 still landed mid-field. The
+      mechanism, not the wording, is the ceiling. v3
+      changes mechanism entirely: no delegate, no former
+      self. The sender and the inbox are a couple on a
+      break, and the inbox has started seeing other
+      emails -- a relationship frame no delegation line
+      can be mistaken for.
 
 Candidate adjudication against the five criteria:
-    * Recursion draft: "Out of office: my inbox is being
-      guarded by an out-of-office reply, which is also
-      out of office." Clever, but clever is the failure
-      mode criterion 2 names: it earns a nod, not a laugh,
-      and the punch needs the second clause to assemble.
-    * Urgency-order draft: "Out of office: every email
-      received this week will be read in the order it
-      pretends to be urgent." The pretends-to-be-urgent
-      turn is good, but the line reads as a policy, not an
-      away message a worker would set (criterion 1 is
-      thinner), and it ends on its weakest word.
-    * Inbox-zero draft, the winner: "Out of office: please
-      direct urgent matters to the version of me that
-      still believed in inbox zero." The away-message form
-      is exact (criterion 1: "please direct urgent matters
-      to" is what real auto-replies say), the redirect
-      target is the surprise (criterion 4), and the line
-      ends on "inbox zero", its strongest beat
-      (criterion 3). Every office reader knows the former
-      self being described, so the laugh is instant
-      (criterion 2), and no stock cliche carries it
-      (criterion 5).
+    * Recursion draft: "Out of office. This message has
+      already replied to itself 400 times and would also
+      like some time off." The loop image is instant, but
+      meta-recursion is the clever-nod failure mode
+      criterion 2 names, and "time off" is a soft close.
+    * Replacement draft: "I'm away until Monday. My
+      out-of-office message is doing my job now, and
+      honestly it's doing it better." Ends strong, but
+      delegating to the message itself is still the
+      saturated delegation family in a new costume.
+    * Breakup draft, the winner: "I'm out of office
+      until Monday. My inbox and I are on a break -- it
+      has started seeing other emails." The first sentence
+      is exact away-message form (criterion 1). "On a
+      break" turns the absence into a relationship the
+      reader completes instantly (criteria 2 and 4), and
+      "seeing other emails" is the betrayal punchline the
+      line ends on (criterion 3). No stock away-message
+      cliche carries it (criterion 5).
 
 Why the winner's exact wording is locked:
-    * "Out of office: please direct urgent matters to"
-      is genuine auto-reply language, so criterion 1 is
-      met before the joke starts.
-    * "the version of me that still believed" sets the
-      turn up as a person, not a policy.
-    * "in inbox zero." closes on the lost faith itself:
-      the only employee who could help no longer exists.
+    * "I'm out of office until Monday." is genuine
+      auto-reply language, so criterion 1 is met before
+      the joke starts.
+    * "My inbox and I are on a break" reframes the whole
+      absence in five words; the em dash holds the beat
+      so the turn lands as a surprise.
+    * "it has started seeing other emails." closes on
+      the infidelity itself: the inbox is not waiting
+      faithfully, and every reader knows that feeling.
 
 The validate() helper re-checks every one of those facts,
 both before writing and again on the bytes read back.
@@ -89,13 +87,13 @@ DIR_MODE = 0o755
 TEXT_ENCODING = "utf-8"
 
 # --- Content constants ---
-REPLY_OPENING = "Out of office: please direct urgent matters to"
-FORMER_SELF = "the version of me that still believed"
-STRONGEST_BEAT = "in inbox zero."
+REPLY_OPENING = "I'm out of office until Monday."
+BREAK_FRAME = "My inbox and I are on a break"
+STRONGEST_BEAT = "it has started seeing other emails."
 
 ENTRY = (
-    "Out of office: please direct urgent matters to "
-    "the version of me that still believed in inbox zero."
+    "I'm out of office until Monday. My inbox and I are "
+    "on a break — it has started seeing other emails."
 )
 
 
@@ -113,17 +111,16 @@ def validate(text):
     assert text.encode(TEXT_ENCODING).decode(TEXT_ENCODING) == text
     # Criterion 1: genuine auto-reply form.
     assert text.startswith(REPLY_OPENING)
-    # Criteria 3 and 4: former self second, strongest
+    # Criteria 3 and 4: break frame second, strongest
     # beat last.
-    assert FORMER_SELF in text
-    assert text.index(FORMER_SELF) < text.index(STRONGEST_BEAT)
+    assert BREAK_FRAME in text
+    assert text.index(BREAK_FRAME) < text.index(STRONGEST_BEAT)
     assert text.endswith(STRONGEST_BEAT)
-    # Criterion 5: no stock cliche frame, no links.
+    # Criterion 5: no delegation family, no links.
+    assert "version of me" not in text
     assert "pretend I never saw" not in text
     assert "http" not in text and "www." not in text
-    # Second-pass hardening (added after the first local
-    # run): the reply must land on the first read, so lock
-    # the word count well inside the character gate.
+    # First-read lock: word count well inside the gate.
     assert len(text.split()) <= 24, len(text.split())
     return text
 
