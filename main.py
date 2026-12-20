@@ -112,10 +112,13 @@ def validate(text):
     # Criterion 1: genuine auto-reply form.
     assert text.startswith(REPLY_OPENING)
     # Criteria 3 and 4: break frame second, strongest
-    # beat last.
+    # beat last, and the em dash must sit between them so
+    # the turn is paced as a held beat, not a run-on.
     assert BREAK_FRAME in text
     assert text.index(BREAK_FRAME) < text.index(STRONGEST_BEAT)
     assert text.endswith(STRONGEST_BEAT)
+    dash = text.index("—")
+    assert text.index(BREAK_FRAME) < dash < text.index(STRONGEST_BEAT)
     # Criterion 5: no delegation family, no links.
     assert "version of me" not in text
     assert "pretend I never saw" not in text
